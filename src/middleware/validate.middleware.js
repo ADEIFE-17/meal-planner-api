@@ -1,6 +1,6 @@
-const validate = (schema) => {
+const validate = (schema, source = 'body') => {
     return (req, res, next) => {
-        const { error, value } = schema.validate(req.body, {
+        const { error, value } = schema.validate(req[source], {
             abortEarly: false
         });
 
@@ -12,7 +12,7 @@ const validate = (schema) => {
             });
         }
 
-        req.body = value;
+        req[source] = value;
 
         next();
     };

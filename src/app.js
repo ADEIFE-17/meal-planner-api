@@ -3,6 +3,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
 const authRoutes = require('./routes/auth.routes');
+const mealPlanRoutes = require('./routes/mealPlan.routes');
 
 const app = express();
 
@@ -30,6 +31,9 @@ app.get('/api/v1/health', (req, res) => {
 
 //Authentication routes
 app.use('/api/v1/auth', authRoutes);
+
+//Meal plan routes
+app.use('/api/v1/plans', mealPlanRoutes);
 
 //Handle unknown routes
 app.use((req, res) => {
