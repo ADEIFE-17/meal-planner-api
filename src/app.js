@@ -5,7 +5,7 @@ const morgan = require('morgan');
 const authRoutes = require('./routes/auth.routes');
 const mealPlanRoutes = require('./routes/mealPlan.routes');
 const recipeRoutes =require('./routes/recipe.routes');
-const favoriteRoutes = require('./routes/favourite.routes');
+const favoriteRoutes = require('./routes/favorite.routes');
 
 const app = express();
 
