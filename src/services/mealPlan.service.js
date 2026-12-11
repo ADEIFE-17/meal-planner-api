@@ -1,3 +1,4 @@
+const { getRecipeById } = require("./recipe.service");
 const {
   createMealPlan,
   findMealPlansByUserId,
@@ -86,23 +87,46 @@ const removePlanItem = async (planId, userId, itemId) => {
 
 // Add a recipe to a meal plan
 const addPlanItem = async (planId, userId, data) => {
-    const plan = await findMealPlanById(
-        planId,
-        userId
+  const plan = await findMealPlanById(planId, userId);
+
+  if (!plan) {
+    throw createError("Meal plan not found", 404);
+  }
+
+  // Verify that the recipe exists before assigning it.
+  const recipe = await getRecipeById(data.recipe_id);
+
+  if (!recipe) {
+    throw createError("Recipe not found", 404);
+  }
+
+  try {
+    const item = await addMealPlanItem(
+      planId,
+      userId,
+      data.recipe_id,
+      data.day_of_week,
+      data.meal_type,
+      data.servings,
     );
 
-    if (!plan) {
-        throw createError('Meal plan not found', 404);
+    // Handle a plan that may have been deleted before insertion.
+    if (!item) {
+      throw createError("Meal plan not found", 404);
     }
 
-    // Recipe existence must be verified before insertion.
-    // Integration will be enabled when the recipe service
-    // is available.
+    return item;
+  } catch (error) {
+    // The database unique constraint prevents duplicate assignments.
+    if (error.code === "23505") {
+      throw createError(
+        "This recipe is already assigned to that meal slot",
+        409,
+      );
+    }
 
-    throw createError(
-        'Recipe service integration is not yet available',
-        503
-    );
+    throw error;
+  }
 };
 
 module.exports = {
