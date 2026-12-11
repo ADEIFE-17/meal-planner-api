@@ -85,7 +85,7 @@ const getPlanNutrition = async (planId, userId) => {
       itemsCounted: items.length - missing,
       itemsMissingCalories: missing
     },
-    note: 'Calories come from DummyJSON. Protein, carbs and fat are not included yet.'
+    note: 'Calories come from DummyJSON. Protein, carbs and fat totals are not calculated because recipe ingredients have no quantities. Use /api/v1/nutrition/ingredient for per-100 g reference values.'
   };
 };
 
