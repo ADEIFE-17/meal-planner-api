@@ -11,6 +11,18 @@ const authLimiter = rateLimit({
     }
 });
 
+const searchLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 30,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: 'Too many search requests. Please try again later.'
+    }
+});
+
 module.exports = {
-    authLimiter
+    authLimiter,
+    searchLimiter
 };

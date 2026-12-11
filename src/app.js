@@ -4,6 +4,8 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const authRoutes = require('./routes/auth.routes');
 const mealPlanRoutes = require('./routes/mealPlan.routes');
+const recipeRoutes =require('./routes/recipe.routes');
+const favoriteRoutes = require('./routes/favorite.routes');
 
 const app = express();
 
@@ -34,6 +36,12 @@ app.use('/api/v1/auth', authRoutes);
 
 //Meal plan routes
 app.use('/api/v1/plans', mealPlanRoutes);
+//Recipe routes
+app.use('/api/v1/recipes', recipeRoutes);
+
+//Favorite routes
+app.use('/api/v1/favorites', favoriteRoutes);
+
 
 //Handle unknown routes
 app.use((req, res) => {
