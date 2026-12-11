@@ -6,6 +6,7 @@ const authRoutes = require('./routes/auth.routes');
 const mealPlanRoutes = require('./routes/mealPlan.routes');
 const recipeRoutes =require('./routes/recipe.routes');
 const favoriteRoutes = require('./routes/favorite.routes');
+const nutritionRoutes = require('./routes/nutrition.routes');
 
 const app = express();
 
@@ -41,6 +42,9 @@ app.use('/api/v1/recipes', recipeRoutes);
 
 //Favorite routes
 app.use('/api/v1/favorites', favoriteRoutes);
+
+//Nutrition routes
+app.use('/api/v1/plans', nutritionRoutes);
 
 
 //Handle unknown routes
