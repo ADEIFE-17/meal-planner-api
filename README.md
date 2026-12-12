@@ -521,3 +521,40 @@ Currently under development.
 - Phase 3: Recipe API integration and favourite recipe management — next.
 
 Remaining phases include meal planning, nutrition calculations, grocery list generation, comprehensive testing and final documentation.
+
+---
+
+## Developer 2 section: recipes, favourites and nutrition
+
+### Environment variables I added
+
+| Variable | Description |
+|---|---|
+| RECIPE_API_URL | Recipe provider (default https://dummyjson.com) |
+| NUTRITION_API_URL | USDA search URL |
+| NUTRITION_API_KEY | Free key from https://fdc.nal.usda.gov |
+
+### SQL scripts (run in number order)
+
+1. sql/003_recipes_favorites.sql
+2. sql/004_nutrition_cache.sql
+
+### My folder structure
+
+```
+src/
+  services/    recipe.service.js, usda.service.js, nutrition.service.js
+  controllers/ recipe, favorite, nutrition, ingredientNutrition
+  routes/      recipe, favorite, nutrition, ingredientNutrition
+  validators/  recipe.validator.js, nutrition.validator.js
+  middleware/  validateRequest.middleware.js, rateLimit.middleware.js
+tests/         security-checks.ps1
+docs/          API.md
+```
+
+### Nutrition and macros
+
+- Calories come from DummyJSON caloriesPerServing x servings, totalled per meal, day and week.
+- Protein, fat and carbs are available per 100 g for one ingredient, from USDA FoodData Central.
+- There are no recipe or plan macro totals, because DummyJSON ingredients have no quantities, and nothing is invented. Missing data is null.
+- If DummyJSON or USDA is down, the API returns 502 and keeps running.
