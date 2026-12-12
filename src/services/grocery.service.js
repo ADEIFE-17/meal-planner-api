@@ -1,80 +1,71 @@
-const {
-    findMealPlanById
-} = require('../models/mealPlan.model');
+const { findMealPlanById } = require("../models/mealPlan.model");
+
+const { findItemsByPlanId } = require("../models/mealPlanItem.model");
 
 const {
-    findItemsByPlanId
-} = require('../models/mealPlanItem.model');
+  findGroceryItemsByPlanId,
+  updateGroceryItemStatus,
+  upsertGroceryItems,
+} = require("../models/grocery.model");
 
-const {
-    updateGroceryItemStatus
-} = require('../models/grocery.model');
+const { getRecipeById } = require("./recipe.service");
+const { aggregateIngredients } = require("../utils/ingredient");
 
 // Create an application error
 const createError = (message, status) => {
-    const error = new Error(message);
-    error.status = status;
+  const error = new Error(message);
+  error.status = status;
 
-    return error;
+  return error;
 };
 
 // Generate and retrieve a grocery list
 const getGroceryList = async (planId, userId) => {
-    const plan = await findMealPlanById(
-        planId,
-        userId
-    );
+  const plan = await findMealPlanById(planId, userId);
 
-    if (!plan) {
-        throw createError('Meal plan not found', 404);
-    }
+  if (!plan) {
+    throw createError("Meal plan not found", 404);
+  }
 
-    const mealItems = await findItemsByPlanId(
-        planId,
-        userId
-    );
+  const mealItems = await findItemsByPlanId(planId, userId);
 
-    // An empty meal plan requires no groceries
-    if (mealItems.length === 0) {
-        return {
-            meal_plan_id: planId,
-            total_items: 0,
-            bought_items: 0,
-            remaining_items: 0,
-            items: []
-        };
-    }
+  const recipeResults = await Promise.all(
+    mealItems.map((item) => getRecipeById(item.recipe_id)),
+  );
 
-    // Automatic generation requires recipe integration
-    throw createError(
-        'Recipe service integration is not yet available',
-        503
-    );
+  const ingredients = recipeResults.flatMap((recipe) =>
+    recipe && Array.isArray(recipe.ingredients) ? recipe.ingredients : [],
+  );
+
+  const aggregatedItems = aggregateIngredients(ingredients);
+
+  await upsertGroceryItems(planId, aggregatedItems);
+
+  const items = await findGroceryItemsByPlanId(planId, userId);
+
+  const boughtItems = items.filter((item) => item.is_bought).length;
+
+  return {
+    meal_plan_id: planId,
+    total_items: items.length,
+    bought_items: boughtItems,
+    remaining_items: items.length - boughtItems,
+    items,
+  };
 };
 
 // Update grocery item purchase status
-const updateItemStatus = async (
-    itemId,
-    userId,
-    data
-) => {
-    const item = await updateGroceryItemStatus(
-        itemId,
-        userId,
-        data.is_bought
-    );
+const updateItemStatus = async (itemId, userId, data) => {
+  const item = await updateGroceryItemStatus(itemId, userId, data.is_bought);
 
-    if (!item) {
-        throw createError(
-            'Grocery item not found',
-            404
-        );
-    }
+  if (!item) {
+    throw createError("Grocery item not found", 404);
+  }
 
-    return item;
+  return item;
 };
 
 module.exports = {
-    getGroceryList,
-    updateItemStatus
+  getGroceryList,
+  updateItemStatus,
 };
