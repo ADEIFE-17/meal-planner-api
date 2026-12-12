@@ -85,6 +85,7 @@ meal-planner-api/
 │       ├── 004_create_meal_plan_items.sql
 │       └── 006_create_grocery_items.sql
 ├── docs/
+│   ├── API.md
 │   └── meal-planner-api.postman_collection.json
 ├── src/
 │   ├── config/
@@ -133,6 +134,9 @@ meal-planner-api/
 │   │   └── recipe.validator.js
 │   ├── app.js
 │   └── server.js
+├── sql/
+│   ├── 003_recipes_favorites.sql
+│   └── 004_nutrition_cache.sql
 ├── tests/
 │   ├── ingredient.test.js
 │   └── security-checks.ps1
@@ -201,7 +205,15 @@ Alternatively, open each SQL file in pgAdmin's Query Tool and execute its conten
 
 The users table must exist before meal plans are created, and meal plans must exist before their dependent records are created.
 
-The recipe cache, favourites and nutrition cache tables must also be present in the database schema/migrations used by the application.
+After the database schema and migrations have been applied, create the recipe cache, favourites and nutrition cache tables by running these additional SQL scripts:
+
+```bash
+psql -U postgres -d meal_planner_db -v ON_ERROR_STOP=1 -f sql/003_recipes_favorites.sql
+
+psql -U postgres -d meal_planner_db -v ON_ERROR_STOP=1 -f sql/004_nutrition_cache.sql
+```
+
+Run these scripts after `database/schema.sql` because the favourites table references the `users` table. They can also be executed individually through pgAdmin's Query Tool, connected to `meal_planner_db`.
 
 ### 5. Configure environment variables
 
@@ -926,7 +938,7 @@ Before production deployment, additional measures should include:
 | Automated ingredient tests                          | 13 passed   |
 | Manual security checks                              | 13 passed   |
 | Postman API documentation                           | Available   |
-| Final pull request review and integration into main | Pending     |
+| Final pull request review and integration into main | Completed   |
 
 ## Git Workflow
 
@@ -953,17 +965,11 @@ No separate `dev` branch is required.
 
 Feature branches should be tested before merging into `main`.
 
-### Current Integration Branch
+### Completed Integration
 
-The completed integration work is available on:
+The meal-plan recipe integration was submitted through pull request **#10 – Complete Meal Planner API Integration** and successfully merged into `main` on 12 December 2026.
 
-```text
-feature/meal-plan-recipe-integration
-```
-
-The branch has been pushed to the GitHub repository and is ready for pull request review.
-
-The final merge into `main` should be completed through the project's agreed GitHub pull request process.
+The local `main` branch was subsequently updated from `origin/main`, and the working tree was confirmed clean.
 
 ## Contributors
 
@@ -989,7 +995,7 @@ The latest recorded results are:
 - Grocery purchase status persistence verified.
 - Cross-user access restrictions verified.
 
-The project is prepared for final integration review and submission.
+The main integration pull request has been merged into `main`. The repository's local `main` branch was synchronized with `origin/main`, and the working tree was confirmed clean after the merge.
 
 ## Repository
 
